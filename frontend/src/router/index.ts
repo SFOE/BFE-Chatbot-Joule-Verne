@@ -20,6 +20,14 @@ const router = createRouter({
       path: '/kb-upload',
       component: () => import('@/views/KbUploadView.vue'),
     },
+    {
+      path: '/prompt-admin',
+      component: () => import('@/views/PromptAdminView.vue'),
+    },
+    {
+      path: '/stats-admin',
+      component: () => import('@/views/StatsAdminView.vue'),
+    },
   ],
 })
 
