@@ -40,6 +40,10 @@ class Settings(BaseSettings):
     # prompts (comma- or pipe-separated, case-insensitive). Empty = nobody.
     PROMPT_ADMIN_EMAILS: str = ""
 
+    # E-mails allowed to open the usage statistics admin page (comma- or
+    # pipe-separated, case-insensitive). Empty = nobody.
+    STATS_ADMIN_EMAILS: str = ""
+
     # Knowledge base display names — comma-separated pairs
     # Multi-language: "id:DE_Name|FR_Name|IT_Name|EN_Name"
     # Single name (all locales): "id:Name"

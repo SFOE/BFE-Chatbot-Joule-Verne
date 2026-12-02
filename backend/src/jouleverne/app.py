@@ -18,6 +18,7 @@ from .routes import (
     kb_upload,
     conversations,
     admin_prompts,
+    admin_stats,
 )
 from .services.security import limiter, rate_limit_handler, RateLimitExceeded
 
@@ -78,6 +79,7 @@ app.include_router(kbs.router)
 app.include_router(kb_upload.router)
 app.include_router(conversations.router)
 app.include_router(admin_prompts.router)
+app.include_router(admin_stats.router)
 
 
 # ---------------------------------------------------------------------------
