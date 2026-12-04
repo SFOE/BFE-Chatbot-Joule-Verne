@@ -24,6 +24,10 @@ const router = createRouter({
       path: '/prompt-admin',
       component: () => import('@/views/PromptAdminView.vue'),
     },
+    {
+      path: '/stats-admin',
+      component: () => import('@/views/StatsAdminView.vue'),
+    },
   ],
 })
 
