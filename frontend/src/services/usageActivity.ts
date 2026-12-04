@@ -48,7 +48,10 @@ function isoWeekOf(ms: number): { year: number; week: number } {
   const d = new Date(ms)
   d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7)) // Thursday of that week
   const yearStart = Date.UTC(d.getUTCFullYear(), 0, 1)
-  return { year: d.getUTCFullYear(), week: Math.ceil(((d.getTime() - yearStart) / DAY_MS + 1) / 7) }
+  return {
+    year: d.getUTCFullYear(),
+    week: Math.ceil(((d.getTime() - yearStart) / DAY_MS + 1) / 7),
+  }
 }
 
 /** All week keys from the first to the last week in the data (weeks without usage included). */
@@ -110,7 +113,12 @@ export function computeRange(rows: ActivityRow[], fromKey: number, toKey: number
     if (!abtUsers.has(abt)) abtUsers.set(abt, new Set())
     abtUsers.get(abt)!.add(user)
     const sk = `${abt}\u0000${sek}`
-    const cur = sekEvents.get(sk) ?? { abteilung: abt, sektion: sek, events: 0, users: 0 }
+    const cur = sekEvents.get(sk) ?? {
+      abteilung: abt,
+      sektion: sek,
+      events: 0,
+      users: 0,
+    }
     cur.events += events
     sekEvents.set(sk, cur)
     if (!sekUsers.has(sk)) sekUsers.set(sk, new Set())
@@ -140,9 +148,17 @@ export function computeRange(rows: ActivityRow[], fromKey: number, toKey: number
 
   return {
     weeks,
-    total: { events: rangeEvents, unique_users: rangeUsers.size, new_users: newInRange },
+    total: {
+      events: rangeEvents,
+      unique_users: rangeUsers.size,
+      new_users: newInRange,
+    },
     abteilungen: [...abtEvents.entries()]
-      .map(([abteilung, events]) => ({ abteilung, events, users: abtUsers.get(abteilung)!.size }))
+      .map(([abteilung, events]) => ({
+        abteilung,
+        events,
+        users: abtUsers.get(abteilung)!.size,
+      }))
       .sort((a, b) => b.events - a.events),
     sektionen: [...sekEvents.entries()]
       .map(([k, s]) => ({ ...s, users: sekUsers.get(k)!.size }))
