@@ -31,6 +31,11 @@ export const useChatStore = defineStore('chat', () => {
   // Specific Knowledge Base IDs selected in custom mode (validated agent-side).
   const customKbIds = ref<Set<string>>(new Set())
 
+  // Superset agent mode: an exclusive mode (own instructions, Superset MCP tools
+  // only). Never combined with web search, KBs, custom tools or documents; the
+  // backend enforces this and restricts the mode to allowlisted users.
+  const supersetMode = ref(false)
+
   // "Sensible Dokumente": a per-chat privacy choice. When on, no feedback
   // (thumbs up/down or comment) is logged for this chat — the UI hides the
   // feedback controls and the backend refuses any feedback write. Persisted
@@ -74,7 +79,7 @@ export const useChatStore = defineStore('chat', () => {
 
   // Whether document upload is allowed. Blocked when web search is active (to
   // avoid sending uploaded content to an external web search service).
-  const uploadAllowed = computed(() => !webSearchActive.value)
+  const uploadAllowed = computed(() => !webSearchActive.value && !supersetMode.value)
 
   function addMessage(message: ChatMessage) {
     messages.value.push(message)
@@ -113,6 +118,7 @@ export const useChatStore = defineStore('chat', () => {
     messages.value = []
     citations.value = []
     webSearchEnabled.value = false
+    supersetMode.value = false
     specificKbId.value = null
     customMode.value = false
     customTools.value = new Set()
@@ -133,6 +139,7 @@ export const useChatStore = defineStore('chat', () => {
   function setWebSearch(enabled: boolean) {
     webSearchEnabled.value = enabled
     if (enabled) {
+      supersetMode.value = false
       specificKbId.value = null
       customMode.value = false
       customTools.value = new Set()
@@ -146,6 +153,7 @@ export const useChatStore = defineStore('chat', () => {
     specificKbId.value = kbId
     if (kbId) {
       // Specific KB mode does not use web search or uploaded documents
+      supersetMode.value = false
       webSearchEnabled.value = false
       customMode.value = false
       customTools.value = new Set()
@@ -158,8 +166,31 @@ export const useChatStore = defineStore('chat', () => {
   /** Enter "own choice" mode with an initial (possibly empty) tool set. */
   function enableCustomMode() {
     customMode.value = true
+    supersetMode.value = false
     webSearchEnabled.value = false
     specificKbId.value = null
+  }
+
+  /**
+   * Enter the exclusive Superset mode: clears every other selection (web search,
+   * specific KB, custom tools/KBs) and any pending documents.
+   */
+  function enableSupersetMode() {
+    supersetMode.value = true
+    webSearchEnabled.value = false
+    specificKbId.value = null
+    customMode.value = false
+    customTools.value = new Set()
+    customKbIds.value = new Set()
+    textDocs.value = []
+    codeInterpreterDocs.value = []
+    indexedDocs.value = []
+    documentSummary.value = ''
+  }
+
+  /** Leave the Superset mode (back to the default mode). */
+  function disableSupersetMode() {
+    supersetMode.value = false
   }
 
   /** Leave custom mode, clearing the selected tools. */
@@ -210,6 +241,7 @@ export const useChatStore = defineStore('chat', () => {
       customKbIds: Array.from(customKbIds.value),
       webSearchEnabled: webSearchEnabled.value,
       specificKbId: specificKbId.value,
+      supersetMode: supersetMode.value,
       sensitiveDocs: sensitiveDocs.value,
     }
   }
@@ -222,6 +254,7 @@ export const useChatStore = defineStore('chat', () => {
     customKbIds.value = new Set(config.customKbIds)
     webSearchEnabled.value = config.webSearchEnabled
     specificKbId.value = config.specificKbId
+    supersetMode.value = config.supersetMode ?? false
     sensitiveDocs.value = config.sensitiveDocs ?? false
   }
 
@@ -295,6 +328,7 @@ export const useChatStore = defineStore('chat', () => {
     customMode,
     customTools,
     customKbIds,
+    supersetMode,
     sensitiveDocs,
     webSearchActive,
     uploadAllowed,
@@ -319,6 +353,8 @@ export const useChatStore = defineStore('chat', () => {
     setSpecificKb,
     enableCustomMode,
     disableCustomMode,
+    enableSupersetMode,
+    disableSupersetMode,
     toggleCustomTool,
     toggleCustomKb,
     setSensitiveDocs,

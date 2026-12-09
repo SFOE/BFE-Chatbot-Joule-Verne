@@ -47,7 +47,9 @@ function confirmRemoveDocument(fileId: string) {
     <h3>{{ t('upload_title') }}</h3>
 
     <template v-if="!store.uploadAllowed">
-      <p class="upload-disabled">{{ t('upload_disabled_web_search') }}</p>
+      <p class="upload-disabled">
+        {{ store.supersetMode ? t('upload_disabled_superset') : t('upload_disabled_web_search') }}
+      </p>
     </template>
 
     <template v-else>

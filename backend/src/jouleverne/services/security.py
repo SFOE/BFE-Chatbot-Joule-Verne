@@ -218,3 +218,19 @@ def verify_prompt_admin(request: Request) -> str:
             detail="Access denied: not allowed to edit agent prompts",
         )
     return (extract_user_email(request) or "").strip().lower()
+
+
+# ---------------------------------------------------------------------------
+# Superset agent authorization (the Superset MCP tools can modify Superset)
+# ---------------------------------------------------------------------------
+_superset_allowed_emails: set[str] = {
+    e.strip().lower()
+    for e in settings.SUPERSET_ALLOWED_EMAILS.replace("|", ",").split(",")
+    if e.strip()
+}
+
+
+def is_superset_user(request: Request) -> bool:
+    """True when the signed-in user's e-mail is in SUPERSET_ALLOWED_EMAILS."""
+    email = (extract_user_email(request) or "").strip().lower()
+    return bool(email) and email in _superset_allowed_emails

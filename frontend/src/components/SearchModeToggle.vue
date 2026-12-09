@@ -20,6 +20,10 @@ const showConfirmDialog = ref(false)
 const pendingCustomWebSearch = ref(false)
 const specificKbs = ref<SpecificKb[]>([])
 
+// Whether the signed-in user may use the Superset agent mode. Only a UI hint:
+// the backend enforces the e-mail allowlist on every Superset chat request.
+const supersetAllowed = ref(false)
+
 // Selectable tools in "own choice" mode. Keys must match the agent's
 // CAPABILITY_REGISTRY keys (agent-jouleverne/main.py).
 const CUSTOM_TOOLS = [
@@ -74,6 +78,14 @@ onMounted(async () => {
   } catch {
     // Silently ignore — specific KBs are optional
   }
+  try {
+    const response = await fetch('/v1/superset/access')
+    if (response.ok) {
+      supersetAllowed.value = (await response.json()).allowed === true
+    }
+  } catch {
+    supersetAllowed.value = false
+  }
 })
 
 function kbName(kb: SpecificKb): string {
@@ -102,7 +114,11 @@ function kbDescription(kb: SpecificKb): string {
 }
 
 const isKbMode = computed(
-  () => !store.webSearchEnabled && !store.specificKbId && !store.customMode,
+  () =>
+    !store.webSearchEnabled &&
+    !store.specificKbId &&
+    !store.customMode &&
+    !store.supersetMode,
 )
 
 const isWebMode = computed(() => store.webSearchEnabled)
@@ -114,6 +130,7 @@ const isSupportMode = computed(
 
 function selectKbMode() {
   if (store.searchModeLocked) return
+  store.disableSupersetMode()
   store.disableCustomMode()
   store.setSpecificKb(null)
   store.setWebSearch(false)
@@ -152,6 +169,12 @@ function selectCustomMode() {
       store.toggleCustomTool(tool)
     }
   })
+}
+
+function selectSupersetMode() {
+  if (store.searchModeLocked || !supersetAllowed.value) return
+  // Exclusive mode: clears web search, specific KB, custom tools and documents.
+  store.enableSupersetMode()
 }
 
 function toggleTool(tool: string) {
@@ -243,6 +266,21 @@ function cancelWebSearch() {
           @change="selectCustomMode"
         />
         {{ t('search_mode_custom_label') }}
+      </label>
+      <!-- Superset agent: exclusive mode (own instructions, Superset tools only) -->
+      <label
+        v-if="supersetAllowed || store.supersetMode"
+        :title="t('help_mode_superset_body')"
+        :class="{ active: store.supersetMode, disabled: store.searchModeLocked }"
+      >
+        <input
+          type="radio"
+          name="searchMode"
+          :checked="store.supersetMode"
+          :disabled="store.searchModeLocked"
+          @change="selectSupersetMode"
+        />
+        {{ t('search_mode_superset') }}
       </label>
     </div>
 
