@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     # E-mails allowed to open the prompt admin page and edit the agent's system
     # prompts (comma- or pipe-separated, case-insensitive). Empty = nobody.
     PROMPT_ADMIN_EMAILS: str = ""
+    # E-mails allowed to use the Superset agent mode (agent_type "superset"; its
+    # tools can modify Superset). Comma- or pipe-separated, case-insensitive.
+    # Empty = nobody.
+    SUPERSET_ALLOWED_EMAILS: str = ""
 
     # E-mails allowed to open the usage statistics admin page (comma- or
     # pipe-separated, case-insensitive). Empty = nobody.

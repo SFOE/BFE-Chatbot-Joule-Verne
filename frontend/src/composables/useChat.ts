@@ -96,7 +96,11 @@ export function useChat() {
           message,
           session_id: store.sessionId,
           web_search: store.webSearchEnabled,
-          agent_type: store.specificKbId ? 'specific' : 'default',
+          agent_type: store.supersetMode
+            ? 'superset'
+            : store.specificKbId
+              ? 'specific'
+              : 'default',
           specific_kb_id: store.specificKbId || undefined,
           capabilities,
           locale: i18n.global.locale.value,
@@ -174,7 +178,9 @@ export function useChat() {
             rating: null,
             user_query: message,
             agent_response: fullText,
-            agent_variant: store.customMode
+            agent_variant: store.supersetMode
+              ? 'superset'
+              : store.customMode
               ? `custom:${[...Array.from(store.customTools), ...Array.from(store.customKbIds).map((k) => `kb:${k}`)].sort().join('+') || 'none'}`
               : store.specificKbId
                 ? `specific:${store.specificKbId}`

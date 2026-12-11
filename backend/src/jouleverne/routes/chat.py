@@ -2,7 +2,7 @@
 
 import base64
 
-from fastapi import APIRouter, Request, Depends
+from fastapi import APIRouter, Request, Depends, HTTPException
 from sse_starlette.sse import EventSourceResponse
 
 from ..models.chat import ChatRequest
@@ -12,6 +12,7 @@ from ..services.security import (
     verify_cognito_auth,
     extract_user_email,
     extract_user_sub,
+    is_superset_user,
 )
 from ..services import conversations as convo
 from ..services import kb_instructions
@@ -21,6 +22,21 @@ from ..services.usage import log_usage
 from ..config import settings
 
 router = APIRouter(prefix="/v1", tags=["chat"])
+
+# Exclusive agent mode: the agent gets ONLY the Superset MCP tools and its own
+# prompt. Restricted to SUPERSET_ALLOWED_EMAILS because the tools can modify
+# Superset.
+SUPERSET_AGENT_TYPE = "superset"
+
+
+@router.get("/superset/access")
+@limiter.limit(settings.RATE_LIMIT)
+def superset_access(
+    request: Request,
+    _auth: None = Depends(verify_cognito_auth),
+):
+    """Tell the UI whether to offer the Superset mode. Never raises 403."""
+    return {"allowed": is_superset_user(request)}
 
 
 def _build_agent_files(body: ChatRequest) -> list[dict] | None:
@@ -59,6 +75,23 @@ async def chat(
     - done: stream complete
     - error: something went wrong
     """
+    superset_mode = body.agent_type == SUPERSET_AGENT_TYPE
+    if superset_mode and not is_superset_user(request):
+        raise HTTPException(status_code=403, detail="Access denied: not allowed to use Superset")
+    if superset_mode:
+        # Exclusive mode: ignore everything else the client sent so nothing can
+        # be combined with the Superset tools (also enforced agent-side).
+        body = body.model_copy(
+            update={
+                "web_search": False,
+                "specific_kb_id": None,
+                "capabilities": None,
+                "files": None,
+                "file_refs": None,
+                "session_attributes": None,
+            }
+        )
+
     log_usage(extract_user_email(request), locale=body.locale, web_search=body.web_search)
 
     # Pseudonymous user id scopes the agent's stored transcript to the person.
