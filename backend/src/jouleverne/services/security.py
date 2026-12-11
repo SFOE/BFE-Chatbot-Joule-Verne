@@ -228,9 +228,36 @@ _superset_allowed_emails: set[str] = {
     for e in settings.SUPERSET_ALLOWED_EMAILS.replace("|", ",").split(",")
     if e.strip()
 }
+  
+# --------------------------------------------------------------------------- 
+# Stats admin authorization (usage statistics page)
+# ---------------------------------------------------------------------------
+
+_stats_admin_emails: set[str] = {
+    e.strip().lower()
+    for e in settings.STATS_ADMIN_EMAILS.replace("|", ",").split(",")
+    if e.strip()
+}
 
 
 def is_superset_user(request: Request) -> bool:
     """True when the signed-in user's e-mail is in SUPERSET_ALLOWED_EMAILS."""
     email = (extract_user_email(request) or "").strip().lower()
     return bool(email) and email in _superset_allowed_emails
+  
+  
+  
+def is_stats_admin(request: Request) -> bool:
+    """True when the signed-in user's e-mail is in STATS_ADMIN_EMAILS."""
+    email = (extract_user_email(request) or "").strip().lower()
+    return bool(email) and email in _stats_admin_emails
+
+
+def verify_stats_admin(request: Request) -> str:
+    """FastAPI dependency: only stats admins pass. Returns the admin's e-mail."""
+    if not is_stats_admin(request):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied: not allowed to view usage statistics",
+        )
+    return (extract_user_email(request) or "").strip().lower()

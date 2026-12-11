@@ -29,6 +29,9 @@
           <li v-if="promptAdmin">
             <router-link to="/prompt-admin">{{ t('prompt_admin_link') }}</router-link>
           </li>
+          <li v-if="statsAdmin">
+            <router-link to="/stats-admin">{{ t('stats_admin_link') }}</router-link>
+          </li>
         </ul>
       </div>
 
@@ -49,14 +52,23 @@ const { t } = useI18n()
 // The link is only a convenience: the backend enforces the e-mail allowlist on
 // every prompt-admin request, so hiding it here is not what protects the page.
 const promptAdmin = ref(false)
+// Same idea for the usage statistics page (separate allowlist, STATS_ADMIN_EMAILS).
+const statsAdmin = ref(false)
+
+async function checkAccess(path: string): Promise<boolean> {
+  try {
+    const { data } = await backendHttp.get<{ allowed: boolean }>(path)
+    return data.allowed === true
+  } catch {
+    return false
+  }
+}
 
 onMounted(async () => {
-  try {
-    const { data } = await backendHttp.get<{ allowed: boolean }>('v1/admin/prompts/access')
-    promptAdmin.value = data.allowed === true
-  } catch {
-    promptAdmin.value = false
-  }
+  ;[promptAdmin.value, statsAdmin.value] = await Promise.all([
+    checkAccess('v1/admin/prompts/access'),
+    checkAccess('v1/admin/stats/access'),
+  ])
 })
 </script>
 
