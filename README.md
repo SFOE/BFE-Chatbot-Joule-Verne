@@ -1,4 +1,28 @@
-# BFE Chatbot Joule Verne :zap:
+# BFE-Chatbot-Joule-Verne
+
+> 📖 **Before contributing**, read the [Repository Governance Guide](https://github.com/SFOE/bfe-dm-000-documentation/blob/main/en/annexes/DI.04.A2-DM-GIT_repo_governance.md)
+
+![Repo Owner](https://img.shields.io/badge/Repo_Owner-Sektion%20DI-blue)
+![Repo Custodian](https://img.shields.io/badge/Repo_Custodian-Sektion%20DI-blue)
+![Section](https://img.shields.io/badge/Section-DI-lightgrey)
+![Status](https://img.shields.io/badge/Status-in--development-yellow)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+## Description / Purpose
+
+Joule Verne :zap: is a RAG chatbot that helps the Swiss Federal Office of Energy (SFOE) answer requests from the general public and parliamentarians. It is built on public SFOE data and runs on Amazon Bedrock AgentCore.
+
+## License & Privacy
+
+This repository is under the [MIT License](./LICENSE) in alignment with Swiss federal open source policy ([Art. 9 LMET](https://www.fedlex.admin.ch/eli/cc/2023/682/fr#art_9), [Em002 series](https://www.bk.admin.ch/bk/fr/home/digitale-transformation-ikt-lenkung/bundesarchitektur/open_source_software/hilfsmittel_oss.html)).
+
+## SFOE-Data Management References
+
+- [SFOE-DM: Digital governance directives](https://intranet.collab.admin.ch/uvek/bfe/de-ch/Organisation/Datenmanagement/Richtlinien-Datenmanagement/Seiten/default.aspx)
+
+## Installation & Setup, Usage and Folder Structure
+
+See [How to Install & Run Project](#how-to-install--run-project) (environment, local run, folder structure) and [Usage](#usage) below.
 
 <details>
 <summary>Table of Contents</summary>
@@ -350,6 +374,7 @@ The following environment variables are required (set in `.env` locally, or in t
 | `ALLOWED_COGNITO_GROUPS` | Comma-separated Cognito group names allowed to access the app (empty = open) |
 | `KB_DISPLAY_NAMES` | Knowledge base display names for the UI (format: `id:DE\|FR\|IT\|EN`, or `id:Name` for all locales) |
 | `PROMPT_ADMIN_EMAILS` | E-mails (`\|`-separated) allowed to open the footer page "Agent prompts" and edit/version the agent's system prompts (empty = nobody) |
+| `SUPERSET_ALLOWED_EMAILS` | E-mails (`\|`-separated) allowed to use the exclusive "Superset agent" chat mode (its tools can modify Superset; empty = nobody) |
 | `UPLOAD_ALLOWED_EMAILS_BY_KB` | Per-KB upload/delete allowlist by email (format: `kb_id:email1\|email2, kb_id2:email3`; empty = open) |
 
 **Personal/group knowledge bases**
@@ -384,3 +409,7 @@ The following environment variables are required (set in `.env` locally, or in t
 - Gao, Yunfan, et al. "Retrieval-augmented generation for large language models: A survey." arXiv preprint arXiv:2312.10997 2.1 (2023).
 - [AWS Bedrock AgentCore documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/agentcore.html)
 - [AWS Python SDK documentation](https://boto3.amazonaws.com/v1/documentation/api/latest/index.html)
+
+## Contact
+
+- **Contact:** [digitalisierung@bfe.admin.ch](mailto:digitalisierung@bfe.admin.ch)

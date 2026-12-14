@@ -29,3 +29,21 @@ batches/
 *.pem
 .cert
 *.ppk
+# Python caches
+.pytest_cache/
+.ruff_cache/
+# Secrets
+.env.*
+!env.example
+*.key
+credentials.*
+secrets.*
+*.token
+# Data
+data/*
+!data/.gitkeep
+output/*
+!output/.gitkeep
+# IDE
+.vscode/
+.idea/

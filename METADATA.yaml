@@ -1,0 +1,12 @@
+schema_version: "1.2"
+repo_owner: "Sektion Digitalisierung & Informatik (DI)"
+repo_custodian: "Sektion Digitalisierung & Informatik (DI)"
+section: "DI"
+purpose: "RAG chatbot (Joule Verne) that helps SFOE staff answer requests from the public and parliamentarians, based on public SFOE data."
+schedule: "on-demand"  # daily, weekly, monthly, quarterly, yearly, on-demand, event-triggered
+i14y_url: ""
+data_product_class: "advanced-analytics"  # simple-data | descriptive | advanced-analytics
+ai_development: "ai-generated"  # none | ai-assisted | ai-generated
+license: "MIT"
+status: "in-development"  # operational | in-development | archived | deprecated
+last_reviewed_date: "2026-12-07"
