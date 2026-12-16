@@ -48,6 +48,7 @@
   "upload_title": "Upload documents",
   "upload_hint": "PDF, TXT, DOCX, XLSX, CSV, XML, JSON, YAML, MD, HTML\nMax. 10 MB, up to 50 files",
   "upload_tooltip": "PDF, DOCX, TXT: short documents are added to the prompt in full, long documents are indexed and searched on demand.\nXLSX, CSV: small files are added to the prompt, large files are analysed with the Code Interpreter.\nXML, JSON, YAML, MD: the text is used as is. If it is too long, only the beginning is used.\nHTML: tags are removed and only the text is kept. If it is too long, only the beginning is used.",
+  "upload_tooltip_extraction": "For PDF, Word etc. only the text is extracted. Tables, charts, images and similar elements may therefore not always be captured correctly.",
   "upload_processing": "Processing documents…",
   "doc_indexed": "searchable",
   "doc_tip_full": "The whole document is given to the assistant.",
@@ -100,7 +101,7 @@
   "help_kb_service_point_desc": "Documents from the Service Point.",
   "help_kb_i14y": "I14Y Metadata Platform",
   "help_kb_i14y_desc": "Data catalogues and standardised data descriptions from the {i14y}. When you select this knowledge base, the I14Y interoperability platform (MCP) is connected automatically and does not need to be enabled separately.",
-  "help_tool_kb_documents_desc": "Searches SFOE reports, studies, evaluations and technical publications. Suitable for content questions about documents.",
+  "help_tool_kb_documents_desc": "Searches SFOE reports, studies, evaluations and technical publications from the {pubdb}. Suitable for content questions about documents.",
   "help_tool_kb_website_desc": "Searches the {bfe} and {energieschweiz} as well as the {medienmitteilungen}. Suitable for general information, current topics, programmes, services and press releases of the SFOE.",
   "help_tool_kb_legislation_desc": "Searches the legislation {fedlex} as well as {parlament}. Suitable for questions about laws, ordinances, obligations, responsibilities, funding conditions and parliamentary business.",
   "help_tool_aramis_desc": "Finds SFOE research projects via {aramis} and provides project data such as participants, costs, duration, status and publication links.",
@@ -239,5 +240,8 @@
   "feedback_good": "Good",
   "feedback_bad": "Bad",
   "feedback_comment": "Comment",
-  "thinking": "Generating response…"
+  "thinking": "Generating response…",
+  "help_laws_summary": "Show included laws ({count})",
+  "help_laws_note": "The following laws are included in the knowledge base. It contains DE, FR, IT and EN versions where available. The list shows title, abbreviation and link in the selected language (in German if no translation exists):",
+  "help_source_pubdb": "SFOE publication database"
 }

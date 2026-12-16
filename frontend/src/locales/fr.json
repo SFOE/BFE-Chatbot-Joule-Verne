@@ -48,6 +48,7 @@
   "upload_title": "Télécharger des documents",
   "upload_hint": "PDF, TXT, DOCX, XLSX, CSV, XML, JSON, YAML, MD, HTML\nMax. 10 Mo, jusqu'à 50 fichiers",
   "upload_tooltip": "PDF, DOCX, TXT : les documents courts sont intégrés entièrement au prompt, les documents longs sont indexés et consultés à la demande.\nXLSX, CSV : les petits fichiers sont intégrés au prompt, les gros fichiers sont analysés avec le Code Interpreter.\nXML, JSON, YAML, MD : le texte est utilisé tel quel. S'il est trop long, seul le début est utilisé.\nHTML : les balises sont supprimées et seul le texte est conservé. S'il est trop long, seul le début est utilisé.",
+  "upload_tooltip_extraction": "Pour les PDF, Word, etc., seul le texte est extrait. Les tableaux, graphiques, images et éléments similaires ne sont donc pas toujours repris correctement.",
   "upload_processing": "Traitement des documents…",
   "doc_indexed": "consultable",
   "doc_tip_full": "L'intégralité du document est transmise à l'assistant.",
@@ -100,7 +101,7 @@
   "help_kb_service_point_desc": "Documents du Service Point.",
   "help_kb_i14y": "Plateforme de métadonnées I14Y",
   "help_kb_i14y_desc": "Catalogues de données et descriptions de données standardisées de la {i14y}. Lorsque vous sélectionnez cette base de connaissances, la plateforme d'interopérabilité I14Y (MCP) est connectée automatiquement et il n'est pas nécessaire de l'activer séparément.",
-  "help_tool_kb_documents_desc": "Recherche dans les rapports, études, évaluations et publications techniques de l'OFEN. Adapté aux questions de contenu sur les documents.",
+  "help_tool_kb_documents_desc": "Recherche dans les rapports, études, évaluations et publications techniques de l'OFEN issus de la {pubdb}. Adapté aux questions de contenu sur les documents.",
   "help_tool_kb_website_desc": "Recherche sur le {bfe} et {energieschweiz} ainsi que dans les {medienmitteilungen}. Adapté aux informations générales, aux thèmes actuels, aux programmes, aux services et aux communiqués de presse de l'OFEN.",
   "help_tool_kb_legislation_desc": "Recherche dans la législation {fedlex} ainsi que {parlament}. Adapté aux questions sur les lois, ordonnances, obligations, compétences, conditions de financement et affaires parlementaires.",
   "help_tool_aramis_desc": "Trouve les projets de recherche de l'OFEN via {aramis} et fournit des données de projet telles que participants, coûts, durée, statut et liens de publication.",
@@ -239,5 +240,8 @@
   "feedback_good": "Bien",
   "feedback_bad": "Mauvais",
   "feedback_comment": "Commentaire",
-  "thinking": "Génération de la réponse…"
+  "thinking": "Génération de la réponse…",
+  "help_laws_summary": "Afficher les actes inclus ({count})",
+  "help_laws_note": "Les actes suivants sont inclus dans la base de connaissances. Elle contient les versions DE, FR, IT et EN lorsqu'elles existent. La liste affiche le titre, l'abréviation et le lien dans la langue choisie (en allemand si aucune traduction n'existe) :",
+  "help_source_pubdb": "base de données des publications de l'OFEN"
 }
