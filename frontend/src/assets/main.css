@@ -690,3 +690,23 @@ a:focus {
 .help-tools {
   margin-top: 4px;
 }
+
+.help-laws {
+  margin-top: 8px;
+}
+
+.help-laws summary {
+  cursor: pointer;
+  font-weight: normal;
+}
+
+.help-section .help-laws-note {
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
+
+.help-laws-sr {
+  margin-left: 8px;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
