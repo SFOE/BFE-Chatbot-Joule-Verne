@@ -53,7 +53,7 @@ function confirmRemoveDocument(fileId: string) {
     </template>
 
     <template v-else>
-      <button class="file-select-btn" @click="fileInput?.click()">
+      <button class="file-select-btn" :title="t('upload_tooltip_extraction')" @click="fileInput?.click()">
         {{ t('file_select_btn') }}
       </button>
       <input

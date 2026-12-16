@@ -49,6 +49,7 @@
   "upload_title": "Dokumente hochladen",
   "upload_hint": "PDF, TXT, DOCX, XLSX, CSV, XML, JSON, YAML, MD, HTML\nMax. 10 MB, bis zu 50 Dateien",
   "upload_tooltip": "PDF, DOCX, TXT: kurze Dokumente werden vollständig in den Prompt übernommen, lange Dokumente werden indexiert und bei Bedarf durchsucht.\nXLSX, CSV: kleine Dateien werden in den Prompt übernommen, grosse Dateien werden mit dem Code Interpreter analysiert.\nXML, JSON, YAML, MD: der Text wird unverändert übernommen. Ist er zu lang, wird nur der Anfang verwendet.\nHTML: Tags werden entfernt, nur der Text wird übernommen. Ist er zu lang, wird nur der Anfang verwendet.",
+  "upload_tooltip_extraction": "Bei PDF, Word usw. wird nur der Text extrahiert. Tabellen, Grafiken, Bilder und ähnliche Elemente werden daher nicht immer korrekt übernommen.",
   "upload_processing": "Dokumente werden verarbeitet…",
   "doc_indexed": "durchsuchbar",
   "doc_tip_full": "Das ganze Dokument wird dem Assistenten mitgegeben.",
@@ -103,7 +104,7 @@
   "help_kb_service_point_desc": "Dokumente vom Service Point.",
   "help_kb_i14y": "I14Y Metadatenplattform",
   "help_kb_i14y_desc": "Datenkataloge und standardisierte Datenbeschreibungen der {i14y}. Bei Auswahl dieser Wissensdatenbank wird die I14Y-Interoperabilitätsplattform (MCP) automatisch verbunden und muss nicht separat aktiviert werden.",
-  "help_tool_kb_documents_desc": "Durchsucht BFE-Berichte, Studien, Evaluationen und technische Publikationen. Geeignet für inhaltliche Fragen zu Dokumenten.",
+  "help_tool_kb_documents_desc": "Durchsucht BFE-Berichte, Studien, Evaluationen und technische Publikationen aus der {pubdb}. Geeignet für inhaltliche Fragen zu Dokumenten.",
   "help_tool_kb_website_desc": "Durchsucht die {bfe} und {energieschweiz} sowie die {medienmitteilungen}. Geeignet für allgemeine Informationen, aktuelle Themen, Programme, Dienstleistungen und Medienmitteilungen des BFE.",
   "help_tool_kb_legislation_desc": "Durchsucht die Gesetzgebung {fedlex} sowie {parlament}. Geeignet für Fragen zu Gesetzen, Verordnungen, Pflichten, Zuständigkeiten, Förderbedingungen und parlamentarischen Geschäften.",
   "help_tool_aramis_desc": "Findet BFE-Forschungsprojekte über {aramis} und liefert Projektdaten wie Beteiligte, Kosten, Dauer, Status und Publikationslinks.",
@@ -242,5 +243,8 @@
   "feedback_good": "Gut",
   "feedback_bad": "Schlecht",
   "feedback_comment": "Kommentar",
-  "thinking": "Antwort wird generiert…"
+  "thinking": "Antwort wird generiert…",
+  "help_laws_summary": "Enthaltene Erlasse anzeigen ({count})",
+  "help_laws_note": "Folgende Erlasse sind in der Wissensbasis enthalten. Die Wissensbasis enthält DE, FR, IT und EN, sofern vorhanden. Die Auflistung zeigt Titel, Abkürzung und Link in der gewählten Sprache (auf Deutsch, wenn keine Übersetzung vorliegt):",
+  "help_source_pubdb": "Publikationsdatenbank des BFE"
 }

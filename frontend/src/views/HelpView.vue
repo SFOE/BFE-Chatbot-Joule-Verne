@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { FEDLEX_LAWS, FEDLEX_LAW_COUNT, lawText } from '../data/fedlexLaws'
 
 interface SpecificKb {
   id: string
@@ -32,6 +33,7 @@ const sourceUrls = {
   aramis: 'https://www.aramis.admin.ch',
   gebaeudeprogramm: 'https://www.dasgebaeudeprogramm.ch',
   i14y: 'https://www.i14y.admin.ch',
+  pubdb: 'https://pubdb.bfe.admin.ch/',
 } as const
 
 // Source placeholders that a KB description may reference (e.g. {gebaeudeprogramm},
@@ -98,7 +100,12 @@ function kbDescKey(kb: SpecificKb): string {
       <p class="help-tools-intro">{{ t('help_tools_intro') }}</p>
       <ul class="help-tools">
         <li>
-          <strong>{{ t('tool_kb_documents') }}</strong>{{ ': ' }}{{ t('help_tool_kb_documents_desc') }}
+          <strong>{{ t('tool_kb_documents') }}</strong>{{ ': ' }}
+          <i18n-t keypath="help_tool_kb_documents_desc" scope="global" tag="span">
+            <template #pubdb>
+              <a :href="sourceUrls.pubdb" target="_blank" rel="noopener noreferrer">{{ t('help_source_pubdb') }}</a>
+            </template>
+          </i18n-t>
         </li>
         <li>
           <strong>{{ t('tool_kb_website') }}</strong>{{ ': ' }}
@@ -124,6 +131,16 @@ function kbDescKey(kb: SpecificKb): string {
               <a :href="sourceUrls.parlament" target="_blank" rel="noopener noreferrer">{{ t('help_source_parlament') }}</a>
             </template>
           </i18n-t>
+          <details class="help-laws">
+            <summary>{{ t('help_laws_summary', { count: FEDLEX_LAW_COUNT }) }}</summary>
+            <p class="help-laws-note">{{ t('help_laws_note') }}</p>
+            <ul class="help-laws-list">
+              <li v-for="law in FEDLEX_LAWS" :key="law.sr">
+                <a :href="lawText(law, locale).url" target="_blank" rel="noopener noreferrer">{{ lawText(law, locale).title }} ({{ lawText(law, locale).abbrev }})</a>
+                <span class="help-laws-sr">SR {{ law.sr }}</span>
+              </li>
+            </ul>
+          </details>
         </li>
         <li>
           <strong>{{ t('tool_aramis') }}</strong>{{ ': ' }}
@@ -164,7 +181,14 @@ function kbDescKey(kb: SpecificKb): string {
       <ul>
         <li>{{ t('help_feature_save_chats') }}</li>
         <li>{{ t('help_feature_sources') }}</li>
-        <li>{{ t('help_feature_upload') }}</li>
+        <li>
+          {{ t('help_feature_upload') }}
+          <ul class="help-upload-details">
+            <li>{{ t('upload_hint').replace(/\n/g, ' ') }}</li>
+            <li v-for="line in t('upload_tooltip').split('\n')" :key="line">{{ line }}</li>
+            <li>{{ t('upload_tooltip_extraction') }}</li>
+          </ul>
+        </li>
         <li>{{ t('help_feature_language') }}</li>
         <li>{{ t('help_feature_feedback') }}</li>
       </ul>
