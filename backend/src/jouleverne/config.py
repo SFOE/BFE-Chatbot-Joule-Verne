@@ -36,6 +36,15 @@ class Settings(BaseSettings):
     # case-insensitive on the e-mail. Empty setting = current behaviour (open).
     UPLOAD_ALLOWED_EMAILS_BY_KB: str = ""
 
+    # E-mails allowed to open the usage statistics admin page (comma- or
+    # pipe-separated, case-insensitive). Empty = nobody.
+    STATS_ADMIN_EMAILS: str = ""
+
+    # Name of the usage-report Lambda. When set, uploading a new people list on the
+    # stats page re-runs the report right away (async). Empty = the Abteilung/Sektion
+    # statistics are only refreshed by the weekly run.
+    USAGE_REPORT_LAMBDA: str = ""
+
     # Knowledge base display names — comma-separated pairs
     # Multi-language: "id:DE_Name|FR_Name|IT_Name|EN_Name"
     # Single name (all locales): "id:Name"
