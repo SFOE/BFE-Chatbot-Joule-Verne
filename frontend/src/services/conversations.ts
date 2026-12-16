@@ -12,6 +12,8 @@ export interface ConversationSummary {
   session_id: string
   title: string
   updated_at: string
+  /** "superset" for chats with the Superset agent, else "general". */
+  kind?: 'general' | 'superset'
 }
 
 /** The persisted tool/mode selection, restored on continuation. */

@@ -1,7 +1,15 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { v4 as uuidv4 } from 'uuid'
-import type { ChatMessage, TraceStep, Citation, TextDoc, CodeInterpreterDoc, IndexedDoc } from '@/types/chat'
+import type {
+  ChatMessage,
+  TraceStep,
+  Citation,
+  ConfirmationRequest,
+  TextDoc,
+  CodeInterpreterDoc,
+  IndexedDoc,
+} from '@/types/chat'
 import {
   saveConversation,
   loadConversation,
@@ -10,7 +18,16 @@ import {
   type ModeConfig,
 } from '@/services/conversations'
 
-export const useChatStore = defineStore('chat', () => {
+/** Which chat page a store belongs to. Fixed for the lifetime of the store. */
+export type ChatKind = 'general' | 'superset'
+
+/**
+ * The chat state and actions. Built once per chat page, so the general chat and
+ * the Superset page each get their OWN messages, session id and settings and can
+ * never mix. `kind` is fixed: the Superset page always talks to the Superset
+ * agent, the general page never does.
+ */
+function createChatStore(kind: ChatKind) {
   const messages = ref<ChatMessage[]>([])
   const sessionId = ref(uuidv4())
   const isStreaming = ref(false)
@@ -31,10 +48,11 @@ export const useChatStore = defineStore('chat', () => {
   // Specific Knowledge Base IDs selected in custom mode (validated agent-side).
   const customKbIds = ref<Set<string>>(new Set())
 
-  // Superset agent mode: an exclusive mode (own instructions, Superset MCP tools
-  // only). Never combined with web search, KBs, custom tools or documents; the
-  // backend enforces this and restricts the mode to allowlisted users.
-  const supersetMode = ref(false)
+  // True for the Superset page's store: its chats go to the Superset agent (own
+  // instructions, Superset MCP tools only) and are listed separately from the
+  // general chats. Fixed per store. The backend enforces the exclusivity and
+  // restricts the page to allowlisted users.
+  const supersetMode = computed(() => kind === 'superset')
 
   // "Sensible Dokumente": a per-chat privacy choice. When on, no feedback
   // (thumbs up/down or comment) is logged for this chat — the UI hides the
@@ -99,6 +117,13 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
+  function setConfirmations(requests: ConfirmationRequest[]) {
+    const last = messages.value[messages.value.length - 1]
+    if (last && last.role === 'assistant') {
+      last.confirmations = requests
+    }
+  }
+
   function setCitations(cites: Citation[]) {
     const last = messages.value[messages.value.length - 1]
     if (last && last.role === 'assistant') {
@@ -118,7 +143,6 @@ export const useChatStore = defineStore('chat', () => {
     messages.value = []
     citations.value = []
     webSearchEnabled.value = false
-    supersetMode.value = false
     specificKbId.value = null
     customMode.value = false
     customTools.value = new Set()
@@ -139,7 +163,6 @@ export const useChatStore = defineStore('chat', () => {
   function setWebSearch(enabled: boolean) {
     webSearchEnabled.value = enabled
     if (enabled) {
-      supersetMode.value = false
       specificKbId.value = null
       customMode.value = false
       customTools.value = new Set()
@@ -153,7 +176,6 @@ export const useChatStore = defineStore('chat', () => {
     specificKbId.value = kbId
     if (kbId) {
       // Specific KB mode does not use web search or uploaded documents
-      supersetMode.value = false
       webSearchEnabled.value = false
       customMode.value = false
       customTools.value = new Set()
@@ -166,31 +188,8 @@ export const useChatStore = defineStore('chat', () => {
   /** Enter "own choice" mode with an initial (possibly empty) tool set. */
   function enableCustomMode() {
     customMode.value = true
-    supersetMode.value = false
     webSearchEnabled.value = false
     specificKbId.value = null
-  }
-
-  /**
-   * Enter the exclusive Superset mode: clears every other selection (web search,
-   * specific KB, custom tools/KBs) and any pending documents.
-   */
-  function enableSupersetMode() {
-    supersetMode.value = true
-    webSearchEnabled.value = false
-    specificKbId.value = null
-    customMode.value = false
-    customTools.value = new Set()
-    customKbIds.value = new Set()
-    textDocs.value = []
-    codeInterpreterDocs.value = []
-    indexedDocs.value = []
-    documentSummary.value = ''
-  }
-
-  /** Leave the Superset mode (back to the default mode). */
-  function disableSupersetMode() {
-    supersetMode.value = false
   }
 
   /** Leave custom mode, clearing the selected tools. */
@@ -254,7 +253,6 @@ export const useChatStore = defineStore('chat', () => {
     customKbIds.value = new Set(config.customKbIds)
     webSearchEnabled.value = config.webSearchEnabled
     specificKbId.value = config.specificKbId
-    supersetMode.value = config.supersetMode ?? false
     sensitiveDocs.value = config.sensitiveDocs ?? false
   }
 
@@ -347,16 +345,33 @@ export const useChatStore = defineStore('chat', () => {
     updateLastAssistantMessage,
     setTraceSteps,
     setCitations,
+    setConfirmations,
     clearChat,
     lockSearchMode,
     setWebSearch,
     setSpecificKb,
     enableCustomMode,
     disableCustomMode,
-    enableSupersetMode,
-    disableSupersetMode,
     toggleCustomTool,
     toggleCustomKb,
     setSensitiveDocs,
   }
-})
+}
+
+/** The general chat page's store. */
+export const useChatStore = defineStore('chat', () => createChatStore('general'))
+
+/** The Superset page's own store (separate messages, session and settings). */
+export const useSupersetChatStore = defineStore('superset-chat', () =>
+  createChatStore('superset'),
+)
+
+/**
+ * The API both stores share (state + actions only, not the Pinia internals that
+ * carry the store id). Both `useChatStore()` and `useSupersetChatStore()` fit it.
+ */
+export type ChatStore = Pick<
+  ReturnType<typeof useChatStore>,
+  keyof ReturnType<typeof createChatStore>
+>
+

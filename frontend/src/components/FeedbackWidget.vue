@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useChatStore } from '@/stores/chatStore'
+import { useActiveChatStore } from '@/composables/useActiveChatStore'
 import { backendHttp } from '@/services/http'
 import type { FeedbackPayload } from '@/types/chat'
 
 const { t } = useI18n()
-const store = useChatStore()
+const store = useActiveChatStore()
 
 const props = defineProps<{
   messageIndex: number

@@ -5,8 +5,22 @@ export interface ChatMessage {
   content: string
   traceSteps?: TraceStep[]
   citations?: Citation[]
+  /** Changes the agent wants to make; shown with Confirm / Cancel buttons. */
+  confirmations?: ConfirmationRequest[]
   feedbackS3Key?: string | null
   feedbackTimestamp?: string | null
+}
+
+/** A change that waits for the user's confirmation (Superset page). */
+export interface ConfirmationRequest {
+  /** Name of the tool that produced the plan. */
+  tool: string
+  /** Human-readable summary of what will happen. */
+  planned_action: string
+  /** The exact arguments of the action (shown under "Details"). */
+  arguments: Record<string, unknown>
+  /** Identifies the plan; the Confirm button sends it back in the user's message. */
+  token: string
 }
 
 export interface TraceStep {

@@ -8,7 +8,7 @@
 
     <div class="bottom-header-box">
       <div class="bottom-header-inner">
-        <div class="logo-title-group">
+        <router-link to="/" class="logo-title-group" :aria-label="t('nav_home_label')">
           <img
             class="logo responsive-logo"
             alt="Swiss Logo"
@@ -21,10 +21,10 @@
             <h1 class="title">{{ t('header_title') }}</h1>
             <p class="app-title">{{ t('app_title') }}</p>
           </div>
-        </div>
+        </router-link>
       </div>
     </div>
-
+    <MainNavigation />
     <div class="header-line"></div>
   </header>
 </template>
@@ -32,6 +32,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import LanguageSwitcherComponent from './LanguageSwitcherComponent.vue'
+import MainNavigation from './MainNavigation.vue'
 
 const { t } = useI18n()
 </script>
@@ -80,6 +81,12 @@ const { t } = useI18n()
   display: flex;
   align-items: flex-start;
   gap: 16px;
+  color: inherit;
+  text-decoration: none;
+}
+.logo-title-group:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 4px;
 }
 
 .logo {

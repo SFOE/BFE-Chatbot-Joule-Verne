@@ -26,11 +26,17 @@ class SaveConversationRequest(BaseModel):
 
 
 class ConversationSummary(BaseModel):
-    """One entry in the user's chat list (no transcript)."""
+    """One entry in the user's chat list (no transcript).
+
+    `kind` tells which chat page the conversation belongs to: "superset" for chats
+    with the Superset agent, "general" for everything else. Each page lists only
+    its own kind.
+    """
 
     session_id: str
     title: str
     updated_at: str
+    kind: str = "general"
 
 
 class ConversationDetail(BaseModel):
