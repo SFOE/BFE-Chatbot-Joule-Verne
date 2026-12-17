@@ -202,6 +202,38 @@ class TestStreamAgentResponse:
         assert "Invalid agent response format" in events[0][1]
 
     @patch("jouleverne.services.agent.agentcore_client")
+    def test_yields_confirmation_for_the_buttons(self, mock_client):
+        plan = {
+            "type": "confirmation",
+            "tool": "superset_generate_chart",
+            "planned_action": "Save chart 'X'",
+            "arguments": {"dataset_id": 17},
+            "token": "abc123def456",
+        }
+        mock_client.invoke_agent_runtime.return_value = _make_response(
+            [json.dumps({"type": "answer", "text": "Please confirm."}), json.dumps(plan)]
+        )
+        events = list(stream_agent_response("save it", "s1"))
+        kinds = [e[0] for e in events]
+        assert kinds.index("token") < kinds.index("confirmation")
+        data = json.loads(next(d for k, d in events if k == "confirmation"))
+        assert data == {
+            "tool": "superset_generate_chart",
+            "planned_action": "Save chart 'X'",
+            "arguments": {"dataset_id": 17},
+            "token": "abc123def456",
+        }
+
+    @patch("jouleverne.services.agent.agentcore_client")
+    def test_confirmation_without_token_is_dropped(self, mock_client):
+        bad = {"type": "confirmation", "planned_action": "x"}
+        mock_client.invoke_agent_runtime.return_value = _make_response([json.dumps(bad)])
+        events = list(stream_agent_response("hi", "s1"))
+        assert "confirmation" not in [e[0] for e in events]
+        # and the raw JSON never leaks into the chat as text
+        assert not [e for e in events if e[0] == "token"]
+
+    @patch("jouleverne.services.agent.agentcore_client")
     def test_yields_citations(self, mock_client):
         citations_event = {
             "type": "citations",

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useChatStore } from '@/stores/chatStore'
+import { useActiveChatStore } from '@/composables/useActiveChatStore'
 import {
   listConversations,
   renameConversation,
@@ -10,9 +10,12 @@ import {
 } from '@/services/conversations'
 
 const { t } = useI18n()
-const store = useChatStore()
+const store = useActiveChatStore()
 
 const conversations = ref<ConversationSummary[]>([])
+// Each chat page lists only its own chats: the Superset page the Superset chats,
+// the general chat everything else.
+const kind = store.supersetMode ? 'superset' : 'general'
 
 async function refresh() {
   if (!store.saveChatsEnabled) {
@@ -20,7 +23,8 @@ async function refresh() {
     return
   }
   try {
-    conversations.value = await listConversations()
+    const all = await listConversations()
+    conversations.value = all.filter((c) => (c.kind ?? 'general') === kind)
   } catch {
     conversations.value = []
   }

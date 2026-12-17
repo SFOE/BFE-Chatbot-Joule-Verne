@@ -133,6 +133,7 @@ async def save_conversation(
         session_id=body.session_id,
         title=(loaded or {}).get("title", "Chat"),
         updated_at=(loaded or {}).get("updated_at", ""),
+        kind=convo.conversation_kind((loaded or {}).get("mode_config")),
     )
 
 
@@ -175,6 +176,7 @@ async def rename_conversation(
         session_id=session_id,
         title=(loaded or {}).get("title", "Chat"),
         updated_at=(loaded or {}).get("updated_at", ""),
+        kind=convo.conversation_kind((loaded or {}).get("mode_config")),
     )
 
 

@@ -70,6 +70,19 @@ class ModelEvent(BaseModel):
 
     tier: str = ""
     model_id: str = ""
+      
+      
+class ConfirmationEvent(BaseModel):
+    """A change the agent wants to make and that needs the user's confirmation.
+
+    The UI shows it as a card with Confirm / Cancel buttons. `token` identifies the
+    plan; the Confirm button sends it back inside the user's message.
+    """
+
+    tool: str = ""
+    planned_action: str
+    arguments: dict[str, Any] = {}
+    token: str
 
 
 class CitationEvent(BaseModel):

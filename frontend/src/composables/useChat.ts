@@ -1,13 +1,13 @@
-import { useChatStore } from '@/stores/chatStore'
+import { useActiveChatStore } from '@/composables/useActiveChatStore'
 import { backendHttp } from '@/services/http'
-import type { TraceStep, Citation, FeedbackPayload, ModelInfo } from '@/types/chat'
+import type { TraceStep, Citation, ConfirmationRequest, FeedbackPayload, ModelInfo } from '@/types/chat'
 import i18n from '@/i18n'
 
 /**
  * Composable that handles sending a message and streaming the SSE response.
  */
 export function useChat() {
-  const store = useChatStore()
+  const store = useActiveChatStore()
 
   async function sendMessage(message: string) {
     if (!message.trim() || store.isStreaming) return
@@ -26,6 +26,7 @@ export function useChat() {
 
     const traceSteps: TraceStep[] = []
     const citations: Citation[] = []
+    const confirmations: ConfirmationRequest[] = []
     let fullText = ''
 
     // Build session attributes from uploaded docs. Set when there is anything
@@ -96,7 +97,11 @@ export function useChat() {
           message,
           session_id: store.sessionId,
           web_search: store.webSearchEnabled,
-          agent_type: store.specificKbId ? 'specific' : 'default',
+          agent_type: store.supersetMode
+            ? 'superset'
+            : store.specificKbId
+              ? 'specific'
+              : 'default',
           specific_kb_id: store.specificKbId || undefined,
           capabilities,
           locale: i18n.global.locale.value,
@@ -132,7 +137,7 @@ export function useChat() {
             eventType = line.slice(7).trim()
           } else if (line.startsWith('data: ')) {
             const data = line.slice(6)
-            handleEvent(eventType, data, traceSteps, citations, (text) => {
+            handleEvent(eventType, data, traceSteps, citations, confirmations, (text) => {
               fullText += text
               store.updateLastAssistantMessage(fullText)
             }, (label) => {
@@ -148,6 +153,7 @@ export function useChat() {
 
       store.setTraceSteps(traceSteps)
       store.setCitations(citations)
+      if (confirmations.length) store.setConfirmations(confirmations)
 
       // Extract action groups/tools used from trace steps
       const toolsUsed: string[] = []
@@ -176,7 +182,9 @@ export function useChat() {
             rating: null,
             user_query: message,
             agent_response: fullText,
-            agent_variant: store.customMode
+            agent_variant: store.supersetMode
+              ? 'superset'
+              : store.customMode
               ? `custom:${[...Array.from(store.customTools), ...Array.from(store.customKbIds).map((k) => `kb:${k}`)].sort().join('+') || 'none'}`
               : store.specificKbId
                 ? `specific:${store.specificKbId}`
@@ -222,6 +230,7 @@ function handleEvent(
   data: string,
   traceSteps: TraceStep[],
   citations: Citation[],
+  confirmations: ConfirmationRequest[],
   onToken: (text: string) => void,
   onTrace: (label: string) => void,
   onCitation: () => void,
@@ -244,6 +253,14 @@ function handleEvent(
       case 'citation':
         citations.push({ source: parsed.source, text: parsed.text, source_type: parsed.source_type })
         onCitation()
+        break
+      case 'confirmation':
+        confirmations.push({
+          tool: parsed.tool ?? '',
+          planned_action: parsed.planned_action,
+          arguments: parsed.arguments ?? {},
+          token: parsed.token,
+        })
         break
       case 'error':
         onToken(`\n\n⚠️ ${parsed.detail || i18n.global.t('error_generic')}`)
