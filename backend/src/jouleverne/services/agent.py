@@ -7,7 +7,7 @@ from collections.abc import Generator
 
 from ..config import settings
 from .clients import agentcore_client
-from ..models.chat import TokenEvent, TraceEvent, CitationEvent
+from ..models.chat import TokenEvent, TraceEvent, CitationEvent, ModelEvent
 
 # Parse KB display names from config
 # Format: "id1:DE_Name|FR_Name|IT_Name|EN_Name, id2:DE|FR|IT|EN"
@@ -693,6 +693,14 @@ def _route_parsed_value(
             yield "error", json.dumps({"detail": value.get("detail", "Unknown agent error")}, ensure_ascii=False)
         elif msg_type == "trace":
             yield from _parse_agentcore_trace(value, locale)
+        elif msg_type == "model_selected":
+            # Which model answers this request (sent by agents with a model
+            # router). Agents without one never send it; the UI then shows nothing.
+            evt = ModelEvent(
+                tier=str(value.get("tier", "")),
+                model_id=str(value.get("model_id", "")),
+            )
+            yield "model", evt.model_dump_json()
         elif msg_type == "citations":
             for citation in value.get("citations", []):
                 url = citation.get("url", "")

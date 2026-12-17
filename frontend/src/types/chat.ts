@@ -7,6 +7,12 @@ export interface ChatMessage {
   citations?: Citation[]
   feedbackS3Key?: string | null
   feedbackTimestamp?: string | null
+  /** Model that answered (only sent by agents with a model router). */
+  model?: ModelInfo
+}
+export interface ModelInfo {
+  tier: string
+  model_id: string
 }
 
 export interface TraceStep {

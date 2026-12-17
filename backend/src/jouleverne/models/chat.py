@@ -65,6 +65,13 @@ class TraceEvent(BaseModel):
     tool: str | None = None
 
 
+class ModelEvent(BaseModel):
+    """Which model the agent selected to answer this request."""
+
+    tier: str = ""
+    model_id: str = ""
+
+
 class CitationEvent(BaseModel):
     """A source citation returned by the agent."""
 

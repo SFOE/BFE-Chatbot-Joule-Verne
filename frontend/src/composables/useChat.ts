@@ -1,6 +1,6 @@
 import { useChatStore } from '@/stores/chatStore'
 import { backendHttp } from '@/services/http'
-import type { TraceStep, Citation, FeedbackPayload } from '@/types/chat'
+import type { TraceStep, Citation, FeedbackPayload, ModelInfo } from '@/types/chat'
 import i18n from '@/i18n'
 
 /**
@@ -139,6 +139,8 @@ export function useChat() {
               store.streamingStatus = label
             }, () => {
               store.setCitations([...citations])
+            }, (model) => {
+              store.setModel(model)
             })
           }
         }
@@ -223,6 +225,7 @@ function handleEvent(
   onToken: (text: string) => void,
   onTrace: (label: string) => void,
   onCitation: () => void,
+  onModel: (model: ModelInfo) => void,
 ) {
   try {
     const parsed = JSON.parse(data)
@@ -234,6 +237,9 @@ function handleEvent(
       case 'trace':
         traceSteps.push({ label: parsed.label, detail: parsed.detail })
         onTrace(parsed.label)
+        break
+      case 'model':
+        onModel({ tier: parsed.tier, model_id: parsed.model_id })
         break
       case 'citation':
         citations.push({ source: parsed.source, text: parsed.text, source_type: parsed.source_type })

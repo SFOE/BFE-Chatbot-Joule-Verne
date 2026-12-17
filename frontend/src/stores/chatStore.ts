@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { v4 as uuidv4 } from 'uuid'
-import type { ChatMessage, TraceStep, Citation, TextDoc, CodeInterpreterDoc, IndexedDoc } from '@/types/chat'
+import type { ChatMessage, ModelInfo, TraceStep, Citation, TextDoc, CodeInterpreterDoc, IndexedDoc } from '@/types/chat'
 import {
   saveConversation,
   loadConversation,
@@ -84,6 +84,13 @@ export const useChatStore = defineStore('chat', () => {
     const last = messages.value[messages.value.length - 1]
     if (last && last.role === 'assistant') {
       last.content = content
+    }
+  }
+
+  function setModel(model: ModelInfo) {
+    const last = messages.value[messages.value.length - 1]
+    if (last && last.role === 'assistant') {
+      last.model = model
     }
   }
 
@@ -311,6 +318,7 @@ export const useChatStore = defineStore('chat', () => {
     openConversation,
     addMessage,
     updateLastAssistantMessage,
+    setModel,
     setTraceSteps,
     setCitations,
     clearChat,

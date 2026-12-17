@@ -405,6 +405,13 @@ a:focus {
   margin-top: 0.5em;
 }
 
+/* Model that answered (shown when the agent reports it) */
+.chat-message__model {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  margin: 8px 0 0;
+}
+
 /* Trace expander */
 .trace-expander {
   margin-top: 8px;
