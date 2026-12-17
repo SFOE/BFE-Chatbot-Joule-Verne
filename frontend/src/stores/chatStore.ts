@@ -1,7 +1,15 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { v4 as uuidv4 } from 'uuid'
-import type { ChatMessage, TraceStep, Citation, TextDoc, CodeInterpreterDoc, IndexedDoc } from '@/types/chat'
+import type {
+  ChatMessage,
+  TraceStep,
+  Citation,
+  ConfirmationRequest,
+  TextDoc,
+  CodeInterpreterDoc,
+  IndexedDoc,
+} from '@/types/chat'
 import {
   saveConversation,
   loadConversation,
@@ -10,7 +18,16 @@ import {
   type ModeConfig,
 } from '@/services/conversations'
 
-export const useChatStore = defineStore('chat', () => {
+/** Which chat page a store belongs to. Fixed for the lifetime of the store. */
+export type ChatKind = 'general' | 'superset'
+
+/**
+ * The chat state and actions. Built once per chat page, so the general chat and
+ * the Superset page each get their OWN messages, session id and settings and can
+ * never mix. `kind` is fixed: the Superset page always talks to the Superset
+ * agent, the general page never does.
+ */
+function createChatStore(kind: ChatKind) {
   const messages = ref<ChatMessage[]>([])
   const sessionId = ref(uuidv4())
   const isStreaming = ref(false)
@@ -30,6 +47,12 @@ export const useChatStore = defineStore('chat', () => {
   const customTools = ref<Set<string>>(new Set())
   // Specific Knowledge Base IDs selected in custom mode (validated agent-side).
   const customKbIds = ref<Set<string>>(new Set())
+
+  // True for the Superset page's store: its chats go to the Superset agent (own
+  // instructions, Superset MCP tools only) and are listed separately from the
+  // general chats. Fixed per store. The backend enforces the exclusivity and
+  // restricts the page to allowlisted users.
+  const supersetMode = computed(() => kind === 'superset')
 
   // "Sensible Dokumente": a per-chat privacy choice. When on, no feedback
   // (thumbs up/down or comment) is logged for this chat — the UI hides the
@@ -74,7 +97,7 @@ export const useChatStore = defineStore('chat', () => {
 
   // Whether document upload is allowed. Blocked when web search is active (to
   // avoid sending uploaded content to an external web search service).
-  const uploadAllowed = computed(() => !webSearchActive.value)
+  const uploadAllowed = computed(() => !webSearchActive.value && !supersetMode.value)
 
   function addMessage(message: ChatMessage) {
     messages.value.push(message)
@@ -91,6 +114,13 @@ export const useChatStore = defineStore('chat', () => {
     const last = messages.value[messages.value.length - 1]
     if (last && last.role === 'assistant') {
       last.traceSteps = steps
+    }
+  }
+
+  function setConfirmations(requests: ConfirmationRequest[]) {
+    const last = messages.value[messages.value.length - 1]
+    if (last && last.role === 'assistant') {
+      last.confirmations = requests
     }
   }
 
@@ -210,6 +240,7 @@ export const useChatStore = defineStore('chat', () => {
       customKbIds: Array.from(customKbIds.value),
       webSearchEnabled: webSearchEnabled.value,
       specificKbId: specificKbId.value,
+      supersetMode: supersetMode.value,
       sensitiveDocs: sensitiveDocs.value,
     }
   }
@@ -295,6 +326,7 @@ export const useChatStore = defineStore('chat', () => {
     customMode,
     customTools,
     customKbIds,
+    supersetMode,
     sensitiveDocs,
     webSearchActive,
     uploadAllowed,
@@ -313,6 +345,7 @@ export const useChatStore = defineStore('chat', () => {
     updateLastAssistantMessage,
     setTraceSteps,
     setCitations,
+    setConfirmations,
     clearChat,
     lockSearchMode,
     setWebSearch,
@@ -323,4 +356,22 @@ export const useChatStore = defineStore('chat', () => {
     toggleCustomKb,
     setSensitiveDocs,
   }
-})
+}
+
+/** The general chat page's store. */
+export const useChatStore = defineStore('chat', () => createChatStore('general'))
+
+/** The Superset page's own store (separate messages, session and settings). */
+export const useSupersetChatStore = defineStore('superset-chat', () =>
+  createChatStore('superset'),
+)
+
+/**
+ * The API both stores share (state + actions only, not the Pinia internals that
+ * carry the store id). Both `useChatStore()` and `useSupersetChatStore()` fit it.
+ */
+export type ChatStore = Pick<
+  ReturnType<typeof useChatStore>,
+  keyof ReturnType<typeof createChatStore>
+>
+

@@ -2,11 +2,11 @@
 import { ref, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useChat } from '@/composables/useChat'
-import { useChatStore } from '@/stores/chatStore'
+import { useActiveChatStore } from '@/composables/useActiveChatStore'
 
 const { t } = useI18n()
 const { sendMessage } = useChat()
-const store = useChatStore()
+const store = useActiveChatStore()
 
 const inputText = ref('')
 const textareaRef = ref<HTMLTextAreaElement | null>(null)

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue'
-import { useChatStore } from '@/stores/chatStore'
+import { useActiveChatStore } from '@/composables/useActiveChatStore'
 import ChatMessage from '@/components/ChatMessage.vue'
 
-const store = useChatStore()
+const store = useActiveChatStore()
 const chatWindowRef = ref<HTMLElement | null>(null)
 
 function scrollToBottom() {

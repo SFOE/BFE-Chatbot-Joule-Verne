@@ -138,3 +138,51 @@ async def test_chat_save_history_false_without_identity(client):
         await client.post("/v1/chat", json={"message": "hi", "session_id": "s1"})
     assert mock.call_args.kwargs["save_history"] is False
     assert mock.call_args.kwargs["user_id"] is None
+
+
+@pytest.mark.asyncio
+async def test_superset_mode_denied_for_non_allowlisted_user(client):
+    """agent_type=superset is refused (403) unless the user is allowlisted."""
+    with patch("jouleverne.routes.chat.stream_agent_response") as mock:
+        response = await client.post(
+            "/v1/chat",
+            json={"message": "list dashboards", "session_id": "s1", "agent_type": "superset"},
+        )
+    assert response.status_code == 403
+    mock.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_superset_mode_is_exclusive(client):
+    """Allowlisted users get superset mode with everything else stripped."""
+    with patch("jouleverne.routes.chat.is_superset_user", return_value=True), patch(
+        "jouleverne.routes.chat.stream_agent_response", return_value=iter([("done", "{}")])
+    ) as mock:
+        response = await client.post(
+            "/v1/chat",
+            json={
+                "message": "list dashboards",
+                "session_id": "s1",
+                "agent_type": "superset",
+                "web_search": True,
+                "specific_kb_id": "kb-1",
+                "capabilities": {"static": ["web_search"], "kb_ids": ["kb-1"]},
+                "session_attributes": {"uploaded_document": "secret"},
+            },
+        )
+    assert response.status_code == 200
+    _, kwargs = mock.call_args
+    assert kwargs["agent_type"] == "superset"
+    assert kwargs["web_search"] is False
+    assert kwargs["specific_kb_id"] is None
+    assert kwargs["capabilities"] is None
+    assert kwargs["session_attributes"] is None
+    assert kwargs["files"] is None and kwargs["file_refs"] is None
+
+
+@pytest.mark.asyncio
+async def test_superset_access_endpoint(client):
+    """The access endpoint reports allowed=false for non-allowlisted users."""
+    response = await client.get("/v1/superset/access")
+    assert response.status_code == 200
+    assert response.json() == {"allowed": False}

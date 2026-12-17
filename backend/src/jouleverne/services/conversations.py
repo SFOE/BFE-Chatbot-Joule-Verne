@@ -234,10 +234,21 @@ def save_conversation(
     return True
 
 
+def conversation_kind(mode_config: dict | None) -> str:
+    """Which chat page a conversation belongs to, from its saved mode config.
+
+    "superset" when the chat was held with the Superset agent (saved flag
+    ``supersetMode``), otherwise "general".
+    """
+    if isinstance(mode_config, dict) and mode_config.get("supersetMode") is True:
+        return "superset"
+    return "general"
+
+
 def list_conversations(sub: str) -> list[dict]:
     """Return the user's conversations, most recently updated first.
 
-    Each item: {session_id, title, updated_at}. Never includes the transcript.
+    Each item: {session_id, title, updated_at, kind}. Never includes the transcript.
     """
     if not is_persistence_configured() or not sub:
         return []
@@ -253,6 +264,7 @@ def list_conversations(sub: str) -> list[dict]:
             "session_id": item["sk"][len(_SK_CONV_PREFIX):],
             "title": item.get("title", "Chat"),
             "updated_at": item.get("updated_at", ""),
+            "kind": conversation_kind(item.get("mode_config")),
         }
         for item in items
     ]

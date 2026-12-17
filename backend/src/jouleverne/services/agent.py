@@ -7,7 +7,7 @@ from collections.abc import Generator
 
 from ..config import settings
 from .clients import agentcore_client
-from ..models.chat import TokenEvent, TraceEvent, CitationEvent
+from ..models.chat import TokenEvent, TraceEvent, CitationEvent, ConfirmationEvent
 
 # Parse KB display names from config
 # Format: "id1:DE_Name|FR_Name|IT_Name|EN_Name, id2:DE|FR|IT|EN"
@@ -693,6 +693,16 @@ def _route_parsed_value(
             yield "error", json.dumps({"detail": value.get("detail", "Unknown agent error")}, ensure_ascii=False)
         elif msg_type == "trace":
             yield from _parse_agentcore_trace(value, locale)
+        elif msg_type == "confirmation":
+            # A change that waits for the user's click on Confirm / Cancel.
+            if value.get("token") and value.get("planned_action"):
+                evt = ConfirmationEvent(
+                    tool=value.get("tool", ""),
+                    planned_action=value["planned_action"],
+                    arguments=value.get("arguments") or {},
+                    token=value["token"],
+                )
+                yield "confirmation", evt.model_dump_json()
         elif msg_type == "citations":
             for citation in value.get("citations", []):
                 url = citation.get("url", "")

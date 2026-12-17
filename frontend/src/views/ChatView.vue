@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, provide } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useChatStore } from '@/stores/chatStore'
+import { CHAT_STORE_KEY } from '@/composables/useActiveChatStore'
 import ChatWindow from '@/components/ChatWindow.vue'
 import ChatInput from '@/components/ChatInput.vue'
 import SearchModeToggle from '@/components/SearchModeToggle.vue'
@@ -18,6 +19,8 @@ interface ExternalLink {
 
 const { t } = useI18n()
 const store = useChatStore()
+// The shared chat components work on this page's own store.
+provide(CHAT_STORE_KEY, store)
 const externalLinks = ref<ExternalLink[]>([])
 
 onMounted(async () => {
