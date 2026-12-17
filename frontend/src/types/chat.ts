@@ -9,6 +9,12 @@ export interface ChatMessage {
   confirmations?: ConfirmationRequest[]
   feedbackS3Key?: string | null
   feedbackTimestamp?: string | null
+  /** Model that answered (only sent by agents with a model router). */
+  model?: ModelInfo
+}
+export interface ModelInfo {
+  tier: string
+  model_id: string
 }
 
 /** A change that waits for the user's confirmation (Superset page). */

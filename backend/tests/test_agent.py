@@ -265,6 +265,26 @@ class TestStreamAgentResponse:
         assert "https://example.com/article" in citation_events[1][1]
 
     @patch("jouleverne.services.agent.agentcore_client")
+    def test_yields_model_event_for_model_selected(self, mock_client):
+        mock_client.invoke_agent_runtime.return_value = _make_response([
+            json.dumps({
+                "type": "model_selected",
+                "tier": "simple",
+                "model_id": "eu.anthropic.claude-haiku-5-5",
+                "reason": "router",
+            }),
+            "Answer text",
+        ])
+        events = list(stream_agent_response("hi", "s1"))
+        model_events = [(t, d) for t, d in events if t == "model"]
+        assert len(model_events) == 1
+        data = json.loads(model_events[0][1])
+        assert data == {"tier": "simple", "model_id": "eu.anthropic.claude-haiku-5-5"}
+        # The control frame must never leak into the chat text.
+        token_events = [d for t, d in events if t == "token"]
+        assert all("model_selected" not in d for d in token_events)
+
+    @patch("jouleverne.services.agent.agentcore_client")
     def test_yields_trace_events_for_tool_start(self, mock_client):
         trace_event = {
             "type": "trace",

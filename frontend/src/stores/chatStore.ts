@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { v4 as uuidv4 } from 'uuid'
 import type {
   ChatMessage,
+  ModelInfo,
   TraceStep,
   Citation,
   ConfirmationRequest,
@@ -107,6 +108,13 @@ function createChatStore(kind: ChatKind) {
     const last = messages.value[messages.value.length - 1]
     if (last && last.role === 'assistant') {
       last.content = content
+    }
+  }
+
+  function setModel(model: ModelInfo) {
+    const last = messages.value[messages.value.length - 1]
+    if (last && last.role === 'assistant') {
+      last.model = model
     }
   }
 
@@ -343,6 +351,7 @@ function createChatStore(kind: ChatKind) {
     openConversation,
     addMessage,
     updateLastAssistantMessage,
+    setModel,
     setTraceSteps,
     setCitations,
     setConfirmations,

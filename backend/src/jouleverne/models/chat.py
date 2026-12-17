@@ -65,6 +65,13 @@ class TraceEvent(BaseModel):
     tool: str | None = None
 
 
+class ModelEvent(BaseModel):
+    """Which model the agent selected to answer this request."""
+
+    tier: str = ""
+    model_id: str = ""
+      
+      
 class ConfirmationEvent(BaseModel):
     """A change the agent wants to make and that needs the user's confirmation.
 

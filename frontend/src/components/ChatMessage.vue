@@ -29,6 +29,18 @@ const renderedContent = computed(() => {
 
 const isLastMessage = computed(() => props.index === store.messages.length - 1)
 
+// "eu.anthropic.claude-haiku-5-5" -> "Haiku 5.5". Falls back to the tier name
+// ("simple"/"complex") or the raw id if the id has an unexpected shape.
+const modelLabel = computed(() => {
+  const model = props.message.model
+  if (!model) return ''
+  const match = /claude-([a-z]+)-(\d+(?:-\d+)?)/i.exec(model.model_id)
+  if (match) {
+    const family = match[1].charAt(0).toUpperCase() + match[1].slice(1)
+    return `${family} ${match[2].replace('-', '.')}`
+  }
+  return model.model_id || model.tier
+})
 const { sendMessage } = useChat()
 
 // The Confirm button sends a normal chat message that ends with a marker the
@@ -67,6 +79,9 @@ function cancelAction(request: ConfirmationRequest) {
       />
     </template>
     <template v-if="message.role === 'assistant' && message.content && !store.isStreaming">
+      <p v-if="modelLabel" class="chat-message__model" :title="message.model?.model_id">
+        {{ t('answered_with', { model: modelLabel }) }}
+      </p>
       <TraceExpander v-if="message.traceSteps?.length" :steps="message.traceSteps" />
       <MessageSources v-if="message.citations?.length" :citations="message.citations" />
       <FeedbackWidget :message-index="index" />
