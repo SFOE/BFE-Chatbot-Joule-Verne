@@ -16,7 +16,7 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
-    "axios": "^1.20.0",
+    "axios": "^1.21.0",
     "markdown-it": "^14.3.3",
     "pinia": "^3.0.4",
     "uuid": "^11.1.0",
